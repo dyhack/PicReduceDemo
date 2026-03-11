@@ -9,10 +9,10 @@ import java.io.IOException;
 import java.io.InputStream;
 
 import javax.imageio.ImageIO;
-
-import com.sun.image.codec.jpeg.JPEGCodec;
-import com.sun.image.codec.jpeg.JPEGEncodeParam;
-import com.sun.image.codec.jpeg.JPEGImageEncoder;
+import javax.imageio.ImageWriteParam;
+import javax.imageio.ImageWriter;
+import javax.imageio.stream.ImageOutputStream;
+import java.util.Iterator;
 
 public class PicReduce {
     /**
@@ -43,11 +43,17 @@ public class PicReduce {
             newImage = filePrex + smallIcon	+ oldFile.substring(filePrex.length());
             /** 压缩之后临时存放位置 */
             FileOutputStream out = new FileOutputStream(newImage);
-            JPEGImageEncoder encoder = JPEGCodec.createJPEGEncoder(out);
-            JPEGEncodeParam jep = JPEGCodec.getDefaultJPEGEncodeParam(tag);
+            ImageOutputStream ios = ImageIO.createImageOutputStream(out);
+            Iterator<ImageWriter> writers = ImageIO.getImageWritersByFormatName("jpeg");
+            ImageWriter writer = writers.next();
+            ImageWriteParam param = writer.getDefaultWriteParam();
             /** 压缩质量 */
-            jep.setQuality(quality, true);
-            encoder.encode(tag, jep);
+            param.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
+            param.setCompressionQuality(quality);
+            writer.setOutput(ios);
+            writer.write(null, new javax.imageio.IIOImage(tag, null, null), param);
+            writer.dispose();
+            ios.close();
             out.close();
         } catch (FileNotFoundException e) {
             e.printStackTrace();
@@ -132,14 +138,22 @@ public class PicReduce {
         }
         BufferedImage tag = new BufferedImage(deskWidth, deskHeight, BufferedImage.TYPE_3BYTE_BGR);
         tag.getGraphics().drawImage(src, 0, 0, deskWidth, deskHeight, null); //绘制缩小后的图
-        FileOutputStream deskImage = new FileOutputStream(deskURL); //输出到文件流
-        JPEGImageEncoder encoder = JPEGCodec.createJPEGEncoder(deskImage);
-        encoder.encode(tag); //近JPEG编码
+        FileOutputStream deskImage = new FileOutputStream(deskURL);
+        ImageOutputStream ios = ImageIO.createImageOutputStream(deskImage);
+        Iterator<ImageWriter> writers = ImageIO.getImageWritersByFormatName("jpeg");
+        ImageWriter writer = writers.next();
+        ImageWriteParam param = writer.getDefaultWriteParam();
+        param.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
+        param.setCompressionQuality(0.75f);
+        writer.setOutput(ios);
+        writer.write(null, new javax.imageio.IIOImage(tag, null, null), param);
+        writer.dispose();
+        ios.close();
         deskImage.close();
     }
 
     public static void main(String args[]) throws Exception {
 //        zipImageFile("/Users/tony/Desktop/index.jpg ", 1280, 1280, 1f, "x2");
-        saveMinPhoto("/Users/tony/Desktop/d5d45edfd45ee13a6a3f29b458f01a2f.jpg", "/Users/tony/Desktop/index.png ", 800, 1);
+        saveMinPhoto("D:\\私章.png", "D:\\\\私章-800.png", 800, 1);
     }
 }
