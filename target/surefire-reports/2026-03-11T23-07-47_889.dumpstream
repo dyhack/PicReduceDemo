@@ -1,0 +1,5 @@
+# Created at 2026-03-11T23:07:48.321
+Boot Manifest-JAR contains absolute paths in classpath 'D:\seedcode试标\PicReduceDemo\target\test-classes'
+Hint: <argLine>-Djdk.net.URLClassPath.disableClassPathURLCheck=true</argLine>
+'other' has different root
+
